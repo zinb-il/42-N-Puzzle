@@ -1,0 +1,9 @@
+# comments, blank lines and odd spacing are all fine
+
+3 # size
+   3   2 6 # row 1
+
+1 4 0
+  # a comment on its own
+8   7 5
+

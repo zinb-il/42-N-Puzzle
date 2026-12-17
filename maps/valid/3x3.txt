@@ -1,5 +1,5 @@
-# this is a comment
+# example from the subject (solvable in 15 moves)
 3
-3 1 6  #another comment
-2 4 0
+3 2 6
+1 4 0
 8 7 5

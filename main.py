@@ -1,17 +1,96 @@
+import argparse
+import random
 import sys
-from parsing import parse_file
+import time
+
+from src.parsing import parse_file, PuzzleError
+from src.n_puzzle import NPuzzle
+from src.goal import snail_goal, format_state
+from src.solvable import is_solvable
+from src.generator import random_state, scramble
+from src.heuristics import HEURISTICS
+from src.solver import MODES, solve
 
 
-def main():
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(
+        prog="npuzzle",
+        description="Solve the N-puzzle (snail goal) with A* and its variants.")
+    ap.add_argument("file", nargs="?",
+                    help="puzzle file; if omitted, a random puzzle is generated")
+    ap.add_argument("-s", "--size", type=int,
+                    help="size N of the random puzzle (default 3)")
+    ap.add_argument("-k", "--scramble", type=int, default=0, metavar="K",
+                    help="random puzzle made with K random moves from the goal "
+                         "(0 = full shuffle)")
+    ap.add_argument("--seed", type=int, help="random seed, to replay a puzzle")
+    ap.add_argument("-H", "--heuristic", choices=list(HEURISTICS), default="manhattan",
+                    help="heuristic function (default: manhattan)")
+    ap.add_argument("-m", "--mode", choices=list(MODES), default="astar",
+                    help="search strategy: astar (f=g+h), uniform (f=g, bonus), "
+                         "greedy (f=h, bonus) (default: astar)")
+    ap.add_argument("-q", "--quiet", action="store_true",
+                    help="do not print every intermediate state")
+    return ap
+
+
+def check_args(ap: argparse.ArgumentParser, args: argparse.Namespace) -> None:
+    if args.file and args.size is not None:
+        ap.error("--size is only for random puzzles, not with a file")
+    if args.file and (args.scramble or args.seed is not None):
+        ap.error("--scramble and --seed are only for random puzzles")
+    if args.size is not None and args.size < 2:
+        ap.error("--size must be at least 2")
+    if args.scramble < 0:
+        ap.error("--scramble must be >= 0")
+
+
+def main() -> int:
+    ap = build_parser()
+    args = ap.parse_args()
+    check_args(ap, args)
+
     try:
-        if len(sys.argv) != 2:
-            raise AssertionError("You're allowed for one argument")
-        parse_file(sys.argv[1])
-    except AssertionError as err:
-        print(f"AssertionError: {err}")
-    except Exception as err:
-        print(f"Unexpected error: {type(err).__name__}: {err}")
+        if args.file:
+            puzzle = parse_file(args.file)
+            n, start = puzzle.size, puzzle.taquin
+            goal = snail_goal(n)
+        else:
+            n = args.size if args.size is not None else 3
+            goal = snail_goal(n)
+            rng = random.Random(args.seed)
+            if args.scramble:
+                start = scramble(goal, n, args.scramble, rng)
+            else:
+                start = random_state(goal, n, rng)
+            puzzle = NPuzzle(n, start)
+    except PuzzleError as err:
+        print(f"Error: {err}", file=sys.stderr)
+        return 1
+
+    print(f"Heuristic: {args.heuristic} | mode: {args.mode} | size: {n}\n")
+    print("Initial state:\n" + format_state(start, n) + "\n")
+    print("Goal:\n" + format_state(goal, n) + "\n")
+
+    if not is_solvable(start, goal, n):
+        print("This puzzle is unsolvable.")
+        return 0
+
+    h = HEURISTICS[args.heuristic](goal, n)
+    t0 = time.time()
+    result = solve(start, goal, n, h, args.mode)
+    elapsed = time.time() - t0
+
+    if not args.quiet:
+        for i, state in enumerate(result["path"]):
+            print(f"Step {i}:\n{format_state(state, n)}\n")
+    print(f"Total states selected (time complexity) : {result['selected']}")
+    print(f"Max states in memory (size complexity)  : {result['memory']}")
+    print(f"Number of moves                         : {len(result['path']) - 1}")
+    print(f"Search time                             : {elapsed:.5f} s")
+    print(f"Final state:\n{format_state(result['path'][-1], n)}\n")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
