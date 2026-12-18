@@ -64,6 +64,11 @@ demo: all
 	./$(NAME) maps/valid/3x3.txt -m uniform -q
 	./$(NAME) maps/valid/3x3.txt -m greedy -q
 
+diffc: all
+	./$(NAME) -s 4 -k 40 --seed 1 -H linear
+# 	./$(NAME) -s 5 -k 30 --seed 2
+# 	./$(NAME) -s 17 -k 12 --seed 1
+	
 clean:
 	@find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 	@find . -type f -name "*.pyc" -delete 2>/dev/null || true

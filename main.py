@@ -69,8 +69,8 @@ def main() -> int:
         return 1
 
     print(f"Heuristic: {args.heuristic} | mode: {args.mode} | size: {n}\n")
-    print("Initial state:\n" + format_state(start, n) + "\n")
-    print("Goal:\n" + format_state(goal, n) + "\n")
+    print(f"{'=' * 10} Initial state:{'=' * 10}\n" + format_state(start, n) + "\n")
+    print(f"{'=' * 10}Goal:{'=' * 10}\n" + format_state(goal, n) + "\n")
 
     if not is_solvable(start, goal, n):
         print("This puzzle is unsolvable.")
@@ -82,13 +82,17 @@ def main() -> int:
     elapsed = time.time() - t0
 
     if not args.quiet:
+        print(f"{'=' * 10} Display steps {'=' * 10}\n")
         for i, state in enumerate(result["path"]):
             print(f"Step {i}:\n{format_state(state, n)}\n")
+        print(f"{'=' * 10} End of display steps {'=' * 10}\n")
+    print(f"\n\n\n")
     print(f"Total states selected (time complexity) : {result['selected']}")
     print(f"Max states in memory (size complexity)  : {result['memory']}")
     print(f"Number of moves                         : {len(result['path']) - 1}")
     print(f"Search time                             : {elapsed:.5f} s")
-    print(f"Final state:\n{format_state(result['path'][-1], n)}\n")
+    print(f"\n\n\n")
+    print(f"{'=' * 10}Final state:{'=' * 10}\n{format_state(result['path'][-1], n)}\n")
     return 0
 
 
