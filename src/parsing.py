@@ -29,7 +29,12 @@ def parse_file(path: str) -> NPuzzle:
         tokens = line.split()
         if not all(t.isascii() and t.isdigit() for t in tokens):
             raise PuzzleError(f"ligne {number}: Seuls les nombres entiers positifs sont autorisés.")
-        values = [int(t) for t in tokens]
+        try:
+            values = [int(t) for t in tokens]
+        except ValueError:
+            raise PuzzleError(
+                f"ligne {number}: entier invalide ou trop grand"
+    )
 
         if size is None:
             if len(values) != 1:

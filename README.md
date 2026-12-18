@@ -19,7 +19,7 @@ Solves the N-puzzle (snail goal) with A* and its variants. Python 3.10+, no depe
 | `-q` | do not print each step |
 
 ## Layout
-- `parsing.py` : file reader/validator
+- `src/parsing.py` : file reader/validator
 - `src/goal.py` : snail goal, display
 - `src/solvable.py` : solvability (parity invariant)
 - `src/generator.py` : neighbors, random puzzles
