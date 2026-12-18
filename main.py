@@ -41,8 +41,8 @@ def check_args(ap: argparse.ArgumentParser, args: argparse.Namespace) -> None:
         ap.error("--size is only for random puzzles, not with a file")
     if args.file and (args.scramble or args.seed is not None):
         ap.error("--scramble and --seed are only for random puzzles")
-    if args.size is not None and args.size < 2:
-        ap.error("--size must be at least 2")
+    if args.size is not None and not 2 <= args.size <= 100
+        ap.error("--size must be between 2 and 100")
     if args.scramble < 0:
         ap.error("--scramble must be >= 0")
     if args.compare and args.mode != "astar":
