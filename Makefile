@@ -3,7 +3,7 @@ PYTHON := python3
 SRCS   := main.py $(wildcard src/*.py)
 ARGS   ?=
 
-.PHONY: all run test demo clean fclean re
+.PHONY: all run test demo difficult clean fclean re
 
 all: $(NAME)
 
@@ -17,16 +17,6 @@ $(NAME): $(SRCS)
 run: all
 	@./$(NAME) $(ARGS)
 
-
-# test: all
-# 	@fail=0; \
-# 	for f in maps/valid/*.txt; do \
-# 		./$(NAME) $$f >/dev/null 2>&1 && echo "ok   $$f" || { echo "FAIL $$f (should be accepted)"; fail=1; }; \
-# 	done; \
-# 	for f in maps/invalid/*.txt; do \
-# 		./$(NAME) $$f >/dev/null 2>&1 && { echo "FAIL $$f (should be rejected)"; fail=1; } || echo "ok   $$f"; \
-# 	done; \
-# 	exit $$fail
 
 
 test: all
@@ -64,10 +54,10 @@ demo: all
 	./$(NAME) maps/valid/3x3.txt -m uniform -q
 	./$(NAME) maps/valid/3x3.txt -m greedy -q
 
-diffc: all
+difficult: all
 	./$(NAME) -s 4 -k 40 --seed 1 -H linear
-# 	./$(NAME) -s 5 -k 30 --seed 2
-# 	./$(NAME) -s 17 -k 12 --seed 1
+	./$(NAME) -s 5 -k 30 --seed 2
+	./$(NAME) -s 17 -k 12 --seed 1
 	
 clean:
 	@find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true

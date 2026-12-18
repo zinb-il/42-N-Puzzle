@@ -86,12 +86,12 @@ def main() -> int:
         for i, state in enumerate(result["path"]):
             print(f"Step {i}:\n{format_state(state, n)}\n")
         print(f"{'=' * 10} End of display steps {'=' * 10}\n")
-    print(f"\n\n\n")
+    print()
     print(f"Total states selected (time complexity) : {result['selected']}")
     print(f"Max states in memory (size complexity)  : {result['memory']}")
     print(f"Number of moves                         : {len(result['path']) - 1}")
     print(f"Search time                             : {elapsed:.5f} s")
-    print(f"\n\n\n")
+    print()
     print(f"{'=' * 10}Final state:{'=' * 10}\n{format_state(result['path'][-1], n)}\n")
     return 0
 
