@@ -109,6 +109,7 @@ def main() -> int:
     
     if args.compare:
         compare_heuristics(start, goal, n)
+        return 0
 
     h = HEURISTICS[args.heuristic](goal, n)
     t0 = time.time()

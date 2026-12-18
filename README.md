@@ -17,6 +17,7 @@ Solves the N-puzzle (snail goal) with A* and its variants. Python 3.10+, no depe
 | `-m astar\|uniform\|greedy` | f = g+h, f = g, f = h |
 | `-s N`, `-k K`, `--seed S` | random puzzle: size, scramble moves, seed |
 | `-q` | do not print each step |
+| `-c`, `--compare` | Compare all three heuristics using A* |
 
 ## Layout
 - `src/parsing.py` : file reader/validator
