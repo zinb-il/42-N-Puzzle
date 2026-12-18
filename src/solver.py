@@ -16,7 +16,11 @@ def solve(start, goal, n, h, mode="astar"):
     """Renvoie un dict {path, selected, memory} ou None si aucune solution."""
     wg, wh = MODES[mode]
     tie = itertools.count()
+
+    # Meilleur coût connu pour chaque état découvert.
+    # Regroupe les états ouverts et déjà explorés.
     g_cost = {start: 0}
+
     parent = {start: None}
     h0 = h(start) if wh else 0
     heap = [(wh * h0, h0, next(tie), 0, start)]
@@ -25,6 +29,7 @@ def solve(start, goal, n, h, mode="astar"):
 
     while heap:
         f, hv, _, g, state = heapq.heappop(heap)
+        # Ignore les chemins devenus obsolètes.
         if g > g_cost[state]:
             continue
         selected += 1
@@ -39,6 +44,8 @@ def solve(start, goal, n, h, mode="astar"):
 
         for nb in neighbors(state, n):
             ng = g + 1
+            # Accepte un nouvel état ou un chemin moins coûteux
+            # en mode A* et Uniform-Cost.
             old = g_cost.get(nb)
             if old is None or (wg and ng < old):
                 g_cost[nb] = ng
