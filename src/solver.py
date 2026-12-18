@@ -21,6 +21,7 @@ def solve(start, goal, n, h, mode="astar"):
     h0 = h(start) if wh else 0
     heap = [(wh * h0, h0, next(tie), 0, start)]
     selected = 0
+    max_memory = 1
 
     while heap:
         f, hv, _, g, state = heapq.heappop(heap)
@@ -34,7 +35,7 @@ def solve(start, goal, n, h, mode="astar"):
                 path.append(state)
                 state = parent[state]
             path.reverse()
-            return {"path": path, "selected": selected, "memory": len(g_cost)}
+            return {"path": path, "selected": selected, "memory": max_memory}
 
         for nb in neighbors(state, n):
             ng = g + 1
@@ -42,6 +43,7 @@ def solve(start, goal, n, h, mode="astar"):
             if old is None or (wg and ng < old):
                 g_cost[nb] = ng
                 parent[nb] = state
+                max_memory = max(max_memory, len(g_cost))
                 hn = h(nb) if wh else 0
                 heapq.heappush(heap, (wg * ng + wh * hn, hn, next(tie), ng, nb))
     return None

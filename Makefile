@@ -18,15 +18,43 @@ run: all
 	@./$(NAME) $(ARGS)
 
 
+# test: all
+# 	@fail=0; \
+# 	for f in maps/valid/*.txt; do \
+# 		./$(NAME) $$f >/dev/null 2>&1 && echo "ok   $$f" || { echo "FAIL $$f (should be accepted)"; fail=1; }; \
+# 	done; \
+# 	for f in maps/invalid/*.txt; do \
+# 		./$(NAME) $$f >/dev/null 2>&1 && { echo "FAIL $$f (should be rejected)"; fail=1; } || echo "ok   $$f"; \
+# 	done; \
+# 	exit $$fail
+
+
 test: all
+	@echo "=== VALID MAPS ==="
 	@fail=0; \
 	for f in maps/valid/*.txt; do \
-		./$(NAME) $$f >/dev/null 2>&1 && echo "ok   $$f" || { echo "FAIL $$f (should be accepted)"; fail=1; }; \
-	done; \
-	for f in maps/invalid/*.txt; do \
-		./$(NAME) $$f >/dev/null 2>&1 && { echo "FAIL $$f (should be rejected)"; fail=1; } || echo "ok   $$f"; \
+		if ./$(NAME) "$$f" -q >/dev/null 2>&1; then \
+			echo "✅ $$f"; \
+		else \
+			echo "❌ $$f"; \
+			fail=1; \
+		fi; \
 	done; \
 	exit $$fail
+	@echo "=== INVALID MAPS ==="
+	@fail=0; \
+	for f in maps/invalid/*.txt; do \
+		if ./$(NAME) "$$f" >/dev/null 2>&1; then \
+			echo "❌ $$f"; \
+			fail=1; \
+		else \
+			echo "✅ $$f"; \
+		fi; \
+	done; \
+	exit $$fail
+	@echo "=== UNIT TESTS ==="
+	@$(PYTHON) -B -m unittest discover -s tests -v
+
 
 demo: all
 	./$(NAME) maps/valid/3x3.txt -q
