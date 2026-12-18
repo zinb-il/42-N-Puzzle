@@ -31,6 +31,8 @@ def build_parser() -> argparse.ArgumentParser:
                          "greedy (f=h, bonus) (default: astar)")
     ap.add_argument("-q", "--quiet", action="store_true",
                     help="do not print every intermediate state")
+    ap.add_argument("-c", "--compare",action="store_true",
+                    help="Compare all heuristics using A*")
     return ap
 
 
@@ -43,6 +45,35 @@ def check_args(ap: argparse.ArgumentParser, args: argparse.Namespace) -> None:
         ap.error("--size must be at least 2")
     if args.scramble < 0:
         ap.error("--scramble must be >= 0")
+    if args.compare and args.mode != "astar":
+        ap.error("--compare is only available with A*")
+
+
+def compare_heuristics(start, goal, n):
+    print("\n========== Heuristics comparison ==========\n")
+
+    print(f"{'Heuristic':<15} {'Moves':<10} "
+          f"{'Selected':<12} {'Memory':<12} {'Time (s)':<12}")
+
+    print("-" * 61)
+
+    for name, factory in HEURISTICS.items():
+        h = factory(goal, n)
+
+        t0 = time.perf_counter()
+        result = solve(start, goal, n, h, "astar")
+        elapsed = time.perf_counter() - t0
+
+        if result is None:
+            print(f"{name:<15} No solution")
+            continue
+
+        moves = len(result["path"]) - 1
+
+        print(f"{name:<15} {moves:<10} "
+              f"{result['selected']:<12} "
+              f"{result['memory']:<12} "
+              f"{elapsed:<12.6f}")
 
 
 def main() -> int:
@@ -75,6 +106,9 @@ def main() -> int:
     if not is_solvable(start, goal, n):
         print("This puzzle is unsolvable.")
         return 0
+    
+    if args.compare:
+        compare_heuristics(start, goal, n)
 
     h = HEURISTICS[args.heuristic](goal, n)
     t0 = time.time()
